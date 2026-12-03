@@ -69,5 +69,5 @@
     (description
      "Stable, fast and simple Minecraft launcher.")
     (home-page "https://llaun.ch")
-    (license unfree)))
+    (license #f)))
 
