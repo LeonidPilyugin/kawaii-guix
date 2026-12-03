@@ -25,8 +25,8 @@
     (arguments
      (list
       #:install-plan
-      '(("." "share/legacy-launcher/"
-         #:include-regexp ("LegacyLauncher_legacy\\.jar$")))
+      '(("LegacyLauncher_legacy.jar"
+         "share/legacy-launcher/"))
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'install 'install-launcher
@@ -42,13 +42,16 @@
                       (string-append out "/share/applications")))
                 (mkdir-p bin)
                 (mkdir-p applications)
+
                 (call-with-output-file
                     (string-append bin "/legacy-launcher")
                   (lambda (port)
                     (format port
                             "#!~a~%exec ~a -jar ~a \"$@\"~%"
                             bash java jar)))
+
                 (chmod (string-append bin "/legacy-launcher") #o755)
+
                 (call-with-output-file
                     (string-append applications
                                    "/legacy-launcher.desktop")
