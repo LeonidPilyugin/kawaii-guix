@@ -4,8 +4,8 @@
   #:use-module (guix build-system copy)
   #:use-module (guix build utils)
   #:use-module ((guix licenses) #:prefix license:)
-  #:use-module (guix packages java)
-  #:use-module (guix packages bash))
+  #:use-module (gnu packages java)
+  #:use-module (gnu packages bash))
 
 (define-public legacy-launcher
   (package
