@@ -4,6 +4,7 @@
   #:use-module (guix build-system copy)
   #:use-module (guix build utils)
   #:use-module (guix licenses)
+  #:use-module (guix gexp)
   #:use-module (gnu packages java)
   #:use-module (gnu packages bash))
 
