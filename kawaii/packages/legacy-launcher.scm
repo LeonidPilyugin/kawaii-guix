@@ -1,9 +1,7 @@
-
 (define-module (kawaii packages legacy-launcher)
   #:use-module (guix packages)
   #:use-module (guix download)
   #:use-module (guix build-system copy)
-  #:use-module (guix build utils)
   #:use-module (guix gexp)
   #:use-module (guix licenses)
   #:use-module (gnu packages java)
@@ -25,8 +23,8 @@
     (arguments
      (list
       #:install-plan
-      '(("LegacyLauncher_legacy.jar"
-         "share/legacy-launcher/"))
+      #~'(("LegacyLauncher_legacy.jar"
+           "share/legacy-launcher/"))
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'install 'install-launcher
@@ -34,6 +32,7 @@
               (let* ((out (assoc-ref outputs "out"))
                      (java (search-input-file inputs "/bin/java"))
                      (bash (search-input-file inputs "/bin/bash"))
+                     (java-home (dirname (dirname java)))
                      (bin (string-append out "/bin"))
                      (jar (string-append out
                                          "/share/legacy-launcher/"
@@ -47,8 +46,8 @@
                     (string-append bin "/legacy-launcher")
                   (lambda (port)
                     (format port
-                            "#!~a~%exec ~a -jar ~a \"$@\"~%"
-                            bash java jar)))
+                            "#!~a~%export JAVA_HOME=~a~%export PATH=~a/bin:$PATH~%exec ~a -jar ~a \"$@\"~%"
+                            bash java-home java-home java jar)))
 
                 (chmod (string-append bin "/legacy-launcher") #o755)
 
