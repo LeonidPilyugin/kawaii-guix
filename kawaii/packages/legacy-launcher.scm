@@ -1,10 +1,11 @@
+
 (define-module (kawaii packages legacy-launcher)
   #:use-module (guix packages)
   #:use-module (guix download)
   #:use-module (guix build-system copy)
   #:use-module (guix build utils)
-  #:use-module (guix licenses)
   #:use-module (guix gexp)
+  #:use-module (guix licenses)
   #:use-module (gnu packages java)
   #:use-module (gnu packages bash))
 
@@ -24,31 +25,30 @@
     (arguments
      (list
       #:install-plan
-      '(("LegacyLauncher_legacy.jar"
-         "share/legacy-launcher/"))
+      '(("." "share/legacy-launcher/"
+         #:include-regexp ("LegacyLauncher_legacy\\.jar$")))
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'install 'install-launcher
             (lambda* (#:key inputs outputs #:allow-other-keys)
               (let* ((out (assoc-ref outputs "out"))
                      (java (search-input-file inputs "/bin/java"))
+                     (bash (search-input-file inputs "/bin/bash"))
                      (bin (string-append out "/bin"))
+                     (jar (string-append out
+                                         "/share/legacy-launcher/"
+                                         "LegacyLauncher_legacy.jar"))
                      (applications
                       (string-append out "/share/applications")))
                 (mkdir-p bin)
                 (mkdir-p applications)
-
-                ;; Executable launcher.
                 (call-with-output-file
                     (string-append bin "/legacy-launcher")
                   (lambda (port)
                     (format port
-                            "#!~a~%exec ~a -jar ~a/share/legacy-launcher/LegacyLauncher_legacy.jar \"$@\"~%"
-                            (search-input-file inputs "/bin/sh")
-                            java out)))
-
+                            "#!~a~%exec ~a -jar ~a \"$@\"~%"
+                            bash java jar)))
                 (chmod (string-append bin "/legacy-launcher") #o755)
-
                 (call-with-output-file
                     (string-append applications
                                    "/legacy-launcher.desktop")
@@ -65,10 +65,9 @@
                       "Icon=java\n")
                      port)))))))))
     (inputs
-     (list openjdk))
+     (list openjdk bash-minimal))
     (synopsis "Minecraft launcher")
     (description
      "Stable, fast and simple Minecraft launcher.")
     (home-page "https://llaun.ch")
     (license #f)))
-
