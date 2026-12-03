@@ -3,7 +3,7 @@
   #:use-module (guix download)
   #:use-module (guix build-system copy)
   #:use-module (guix build utils)
-  #:use-module ((guix licenses) #:prefix license:)
+  #:use-module (guix licenses)
   #:use-module (gnu packages java)
   #:use-module (gnu packages bash))
 
@@ -69,5 +69,5 @@
     (description
      "Stable, fast and simple Minecraft launcher.")
     (home-page "https://llaun.ch")
-    (license license:unfree)))
+    (license unfree)))
 
