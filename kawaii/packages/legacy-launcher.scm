@@ -1,5 +1,6 @@
 (define-module (kawaii packages legacy-launcher)
   #:use-module (guix packages)
+  #:use-module (gnu packages gcc)
   #:use-module (guix download)
   #:use-module (guix build-system copy)
   #:use-module (guix gexp)
@@ -33,6 +34,7 @@
                      (java (search-input-file inputs "/bin/java"))
                      (bash (search-input-file inputs "/bin/bash"))
                      (java-home (dirname (dirname java)))
+                     (stdcpp (search-input-file inputs "/lib/libstdc++.so.6"))
                      (bin (string-append out "/bin"))
                      (jar (string-append out
                                          "/share/legacy-launcher/"
@@ -41,16 +43,21 @@
                       (string-append out "/share/applications")))
                 (mkdir-p bin)
                 (mkdir-p applications)
-
+                (stdcpp (search-input-file inputs "/lib/libstdc++.so.6"))
                 (call-with-output-file
-                    (string-append bin "/legacy-launcher")
+                  (string-append bin "/legacy-launcher")
                   (lambda (port)
                     (format port
-                            "#!~a~%export JAVA_HOME=~a~%export PATH=~a/bin:$PATH~%exec ~a -jar ~a \"$@\"~%"
-                            bash java-home java-home java jar)))
-
+                            "#!~a
+export JAVA_HOME=~a
+export PATH=~a/bin:$PATH
+export LD_LIBRARY_PATH=~a${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+exec ~a -jar ~a \"$@\"
+"
+                            bash java-home java-home
+                            (dirname stdcpp)
+                            java jar)))
                 (chmod (string-append bin "/legacy-launcher") #o755)
-
                 (call-with-output-file
                     (string-append applications
                                    "/legacy-launcher.desktop")
@@ -67,7 +74,7 @@
                       "Icon=java\n")
                      port)))))))))
     (inputs
-     (list openjdk bash-minimal))
+     (list openjdk bash-minimal bash-minimal gcc:lib))
     (synopsis "Minecraft launcher")
     (description
      "Stable, fast and simple Minecraft launcher.")
