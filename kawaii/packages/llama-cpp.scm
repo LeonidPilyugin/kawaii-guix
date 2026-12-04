@@ -62,15 +62,6 @@
               (lambda _
                 (for-each delete-file
                           (find-files (string-append #$output "/bin")
-                                      "^test-"))))
-            ;; This phase and coreutils are needed to reduce the closure size
-            ;; of this package. Remove them when not needed anymore.
-            (add-after 'patch-shebangs 'fix-python-shebang
-              (lambda* (#:key inputs #:allow-other-keys)
-                (substitute* (string-append #$output
-                                            "/bin/convert_hf_to_gguf.py")
-                  (("^#!.*/bin/python3")
-                   (string-append "#!" (search-input-file inputs "bin/env")
-                                  " python3"))))))))
+                                      "^test-")))))))
   (inputs (list coreutils ggml openssl cuda-12.8 nvda-595))
   (native-inputs (list python python-jinja2))))
