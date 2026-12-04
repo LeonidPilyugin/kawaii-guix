@@ -1,6 +1,6 @@
 (define-module (kawaii packages legacy-launcher)
   #:use-module (guix packages)
-  #:use-module (gnu packages gcc)
+  #:use-module ((gnu packages gcc) #:select (gcc))
   #:use-module (guix download)
   #:use-module (guix build-system copy)
   #:use-module (guix gexp)
