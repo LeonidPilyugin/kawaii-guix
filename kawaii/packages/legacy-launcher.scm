@@ -43,9 +43,8 @@
                       (string-append out "/share/applications")))
                 (mkdir-p bin)
                 (mkdir-p applications)
-                (stdcpp (search-input-file inputs "/lib/libstdc++.so.6"))
                 (call-with-output-file
-                  (string-append bin "/legacy-launcher")
+                    (string-append bin "/legacy-launcher")
                   (lambda (port)
                     (format port
                             "#!~a
@@ -74,7 +73,7 @@ exec ~a -jar ~a \"$@\"
                       "Icon=java\n")
                      port)))))))))
     (inputs
-     (list openjdk bash-minimal bash-minimal gcc:lib))
+     (list openjdk bash-minimal (list gcc "lib")))
     (synopsis "Minecraft launcher")
     (description
      "Stable, fast and simple Minecraft launcher.")
